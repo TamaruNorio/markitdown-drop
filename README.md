@@ -62,11 +62,12 @@ py -3 -m venv .venv
 
 ## 既存のMarkItDown環境を使う
 
-既にMarkItDownが入っている場合は、同じ環境へD&D・PDF画像抽出用ライブラリを追加できます。リポジトリのフォルダーでPowerShellを開いて実行してください。以下の `.\.venv` は既存環境の一例なので、自分のPCのパスに置き換えます。
+既にMarkItDownが入っている場合は、同じ環境へD&D・PDF画像抽出用ライブラリを追加できます。リポジトリのフォルダーでPowerShellを開いて実行してください。最初の行で、使用する仮想環境の `python.exe` のパスを入力します。入力するパスは自分のPC内で使用するもので、公開ファイルに記載する必要はありません。
 
 ```powershell
-& '.\.venv\Scripts\python.exe' -m pip install 'tkinterdnd2>=0.7,<0.8' 'pypdf[image]>=6.21.4,<7'
-& '.\.venv\Scripts\python.exe' .\app.py
+$existingPython = Read-Host '既存の仮想環境にある python.exe のフルパス'
+& $existingPython -m pip install 'tkinterdnd2>=0.7,<0.8' 'pypdf[image]>=6.21.4,<7'
+& $existingPython .\app.py
 ```
 
 または環境変数 `MARKITDOWN_PYTHON` にPython実行ファイルの絶対パスを設定し、`start.bat` を実行します。起動時の優先順位は、この環境変数 → リポジトリの `.venv` → PATH上の `python` です。
