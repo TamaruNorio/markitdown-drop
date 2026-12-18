@@ -12,29 +12,85 @@ Microsoft [MarkItDown](https://github.com/microsoft/markitdown) を日本語の�
 - 複数ファイルを順番に変換。エラーが起きても後続を処理
 - 元ファイルと同じフォルダー、または指定フォルダーへ `.md` を保存
 - 既存ファイルは上書きせず、`資料 (2).md` のように連番を付ける
+- PDFの画像をPNGで保存し、Markdown末尾にページ別の画像リンクを追加
 - 進捗・エラー詳細の表示、変換中の停止、保存フォルダーを開く
 - 日本語や空白を含むパスに対応
 
 ## Windowsで使う
 
+### 事前に必要なもの
+
+- **Python 3.10以上**（Tcl/Tkを含むWindows版。Python 3.10／3.14でテストしています）
+- **Microsoft MarkItDown**：このGUIの変換エンジンです。下記の `setup.bat` で一緒にインストールされるため、あらかじめ別途インストールする必要はありません。
+- 初回セットアップ時のインターネット接続（Pythonパッケージのダウンロード用）
+
+### ダブルクリックでセットアップ
+
 1. [Python](https://www.python.org/downloads/) 3.10以上をインストールします（Tcl/TkとPython Launcherを含めてください）。
 2. このリポジトリをclone、または **Code → Download ZIP** でダウンロードして展開します。
-3. `setup.bat` をダブルクリックします。専用の `.venv` と依存ライブラリを用意します。
+3. `setup.bat` をダブルクリックします。専用の `.venv` を作り、**MarkItDown・D&D用ライブラリ・PDF画像抽出用ライブラリをインストール**します。
 4. `start.bat` をダブルクリックします。
 5. ファイルを画面にドロップし、**Markdown に変換** を押します。
+
+`py` が見つからない場合はPythonのインストールを確認してください。`python --version` が使える場合は、次の手順の `py -3` を `python` に置き換えられます。
+
+### PowerShellで手動セットアップ
+
+展開した `markitdown-drop` フォルダーでPowerShellを開き、以下を実行します。管理者権限や仮想環境のActivateは不要です。
+
+```powershell
+py -3 --version
+py -3 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+& .\.venv\Scripts\python.exe -m markitdown --version
+& .\.venv\Scripts\python.exe .\app.py
+```
+
+`requirements.txt` には `markitdown[all]` が含まれています。MarkItDownだけを先にインストールしたい場合は、仮想環境の作成後に次を実行します（GUIを使うには、その後上記の `requirements.txt` もインストールしてください）。
+
+```powershell
+& .\.venv\Scripts\python.exe -m pip install 'markitdown[all]>=0.1.10,<0.2'
+```
+
+2回目以降は `start.bat` で起動できます。ソースを更新したときは `setup.bat` を再実行するか、`pip install -r requirements.txt` を再実行します。
+
+### 保存先
+
+**変換結果は実行しているPC内へ保存します。** 保存先が空欄なら元ファイルと同じフォルダーです。「選択…」からPC内の別フォルダーを指定することもできます。アプリが変換結果をGitHubへアップロードすることはありません。
 
 変換結果はUTF-8です。保存先が空欄なら入力と同じフォルダーになります。完了したファイルは再実行時にスキップされます。再変換するときは一覧から削除して追加し直してください。停止・エラーになったファイルは再実行できます。フォルダーの一括追加・再帰検索には対応していません。
 
 ## 既存のMarkItDown環境を使う
 
-既にMarkItDownが入っている場合は、同じ環境へD&D用ライブラリだけ追加できます。PowerShellで実行してください（パスは環境に合わせて変更）。
+既にMarkItDownが入っている場合は、同じ環境へD&D・PDF画像抽出用ライブラリを追加できます。リポジトリのフォルダーでPowerShellを開いて実行してください。以下の `.\.venv` は既存環境の一例なので、自分のPCのパスに置き換えます。
 
 ```powershell
-& '.\.venv\Scripts\python.exe' -m pip install 'tkinterdnd2>=0.7,<0.8'
+& '.\.venv\Scripts\python.exe' -m pip install 'tkinterdnd2>=0.7,<0.8' 'pypdf[image]>=6.21.4,<7'
 & '.\.venv\Scripts\python.exe' .\app.py
 ```
 
 または環境変数 `MARKITDOWN_PYTHON` にPython実行ファイルの絶対パスを設定し、`start.bat` を実行します。起動時の優先順位は、この環境変数 → リポジトリの `.venv` → PATH上の `python` です。
+
+## PDFの画像を保存する
+
+**PDFの画像も保存** は初期状態でオンです。PDFの各ページに埋め込まれた写真・図をPNGにし、Markdownの末尾にページ別の画像一覧を追加します。画像抽出には [pypdf](https://pypdf.readthedocs.io/en/stable/user/extract-images.html) を使用します。
+
+```text
+作業報告書.md
+作業報告書_images/
+  page01_image01.png
+  page01_image02.png
+  page02_image01.png
+```
+
+Markdown対応ビューアーで画像を表示できます。共有・移動するときは、`.md` と `_images` フォルダーをセットで扱ってください。日本語・空白・括弧を含む名前も使えるよう、リンクのパスはURLエンコードしています。
+
+- 本文中の元の位置へ画像を復元する機能ではありません。画像はページごとにまとめ、ページ内の順序はPDF内部の画像順になります。
+- 写真以外にロゴや画像化された表も保存されます。ベクトル図形・注釈の画像・ページ全体の見た目の保存、OCR、AIによる写真の説明は対象外です。
+- PDF上の回転・切り抜き・重ね合わせは再現せず、埋め込まれた画像を保存します。
+- `.pdf`（大文字も可）のファイルが対象です。他形式の画像抽出は行いません。画像がないPDFでは空フォルダーを作りません。
+- 同名のMarkdownまたは画像フォルダーがある場合、両方に同じ連番を付けます。例：`作業報告書 (2).md` と `作業報告書 (2)_images/`。
+- 画像保存で失敗した場合はそのファイル全体をエラーにし、今回作成した出力を取り消します。文字だけ必要な場合はチェックを外して再変換できます。
 
 ## 対応形式と制限
 

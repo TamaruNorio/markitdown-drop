@@ -28,6 +28,10 @@ class GuiTests(unittest.TestCase):
             files = [folder / '日本語 空白.html', folder / 'another.html']
             for path in files:
                 path.write_text('<h1>Example</h1>', encoding='utf-8')
+            from PIL import Image
+            pdf = folder / '写真.pdf'
+            Image.new('RGB', (20, 10), 'green').save(pdf, 'PDF')
+            files.append(pdf)
             root, drag_drop = create_root()
             root.withdraw()
             app = Application(root, drag_drop)
@@ -36,17 +40,20 @@ class GuiTests(unittest.TestCase):
                 data = root.tk.call('format', '%s', root.tk.call('list', *(str(p) for p in files)))
                 app.on_drop(SimpleNamespace(data=data))
                 app.on_drop(SimpleNamespace(data=data))
-                self.assertEqual(len(app.paths), 2, 'duplicate drops must be ignored')
+                self.assertEqual(len(app.paths), 3, 'duplicate drops must be ignored')
+                self.assertTrue(app.save_images.get())
                 app.start()
+                self.assertIn('disabled', app.images_check.state())
                 deadline = time.monotonic() + 60
                 while app.busy and time.monotonic() < deadline:
                     root.update()
                     time.sleep(0.02)
                 self.assertFalse(app.busy)
-                self.assertEqual(len(app.outputs), 2)
-                self.assertEqual(float(app.progress['value']), 2)
-                self.assertIn('成功 2 件', app.status.get())
+                self.assertEqual(len(app.outputs), 3)
+                self.assertEqual(float(app.progress['value']), 3)
+                self.assertIn('成功 3 件', app.status.get())
                 self.assertTrue(all(path.exists() for path in app.outputs.values()))
+                self.assertTrue((folder / '写真_images' / 'page01_image01.png').exists())
             finally:
                 app.cancel.set()
                 # Let the worker reap its child before deleting temporary inputs.

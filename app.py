@@ -24,6 +24,7 @@ class Application:
         self.busy = False
         self.closing = False
         self.destination = tk.StringVar()
+        self.save_images = tk.BooleanVar(value=True)
         self.status = tk.StringVar(value="ファイルを追加してください")
         root.title("MarkItDown Drop")
         root.geometry("960x850")
@@ -58,7 +59,7 @@ class Application:
         self.clear_button.pack(side="left")
         table = ttk.Frame(frame)
         table.pack(fill="both", expand=True)
-        self.tree = ttk.Treeview(table, columns=("file", "state", "output"), show="headings", height=7)
+        self.tree = ttk.Treeview(table, columns=("file", "state", "output"), show="headings", height=5)
         for column, title, width in (("file", "ファイル", 310), ("state", "状態", 100), ("output", "保存先", 360)):
             self.tree.heading(column, text=title)
             self.tree.column(column, width=width, minwidth=80)
@@ -83,6 +84,8 @@ class Application:
         self.reset_button = ttk.Button(folder, text="元と同じ場所", command=lambda: self.destination.set(""))
         self.reset_button.pack(side="left", padx=(8, 0))
         ttk.Label(frame, text="空欄なら元ファイルと同じ場所。同名の.mdがある場合は (2)、(3)… を付けて保存。", foreground="#526579").pack(anchor="w")
+        self.images_check = ttk.Checkbutton(frame, text="PDFの画像も保存（専用フォルダー＋Markdown末尾にページ別の画像リンク）", variable=self.save_images)
+        self.images_check.pack(anchor="w", pady=(10, 0))
         actions = ttk.Frame(frame)
         actions.pack(fill="x", pady=(16, 10))
         self.start_button = ttk.Button(actions, text="Markdown に変換", style="Accent.TButton", command=self.start)
@@ -97,7 +100,7 @@ class Application:
         self.detail.pack(fill="x")
         self.details: dict[str, str] = {}
         self.controls = (self.add_button, self.remove_button, self.clear_button, self.folder_entry,
-                         self.folder_button, self.reset_button, self.start_button)
+                         self.folder_button, self.reset_button, self.start_button, self.images_check)
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.after(100, self.poll)
 
@@ -174,16 +177,16 @@ class Application:
             control.configure(state="disabled")
         self.stop_button.configure(state="normal")
         self.status.set("変換を開始しています…")
-        threading.Thread(target=self.worker, args=(jobs, folder), daemon=True).start()
+        threading.Thread(target=self.worker, args=(jobs, folder, self.save_images.get()), daemon=True).start()
 
-    def worker(self, jobs, folder):
+    def worker(self, jobs, folder, save_images):
         succeeded = failed = 0
         for item, path in jobs:
             if self.cancel.is_set():
                 break
             self.events.put(("running", item))
             try:
-                output = convert_file(path, folder, self.cancel)
+                output = convert_file(path, folder, self.cancel, save_images=save_images)
                 succeeded += 1
                 self.events.put(("success", item, output))
             except Cancelled:
