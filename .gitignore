@@ -10,3 +10,12 @@ dist/
 *.egg-info/
 .DS_Store
 Thumbs.db
+
+# Local working files and conversion output (do not publish real documents).
+/work/
+/outputs/
+/converted_reports/
+.markitdown-*/
+*_images/
+*.local.bat
+*.local.ps1

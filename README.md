@@ -6,6 +6,8 @@ Microsoft [MarkItDown](https://github.com/microsoft/markitdown) を日本語の�
 
 > **独立した非公式GUIです。** MarkItDownの公開CLIを利用していますが、このアプリ自体がMicrosoftまたはMarkItDownの開発者から公認・認定・承認を受けたものではありません。
 
+質問・不具合報告・改善アイデアなど、何かありましたらお気軽に [Issues](https://github.com/TamaruNorio/markitdown-drop/issues) へお寄せください！
+
 ![MarkItDown Drop](docs/screenshot.png)
 
 ## 公式との関係・利用方法とライセンス
@@ -130,6 +132,16 @@ PDF、Word、Excel、PowerPoint、HTML、CSV、テキストなど、利用して
 - 1ファイルの変換が10分を超えると停止し、エラーとして表示します。
 - D&Dライブラリが読み込めない環境でも、ファイル選択ボタンで利用できます。
 - Windowsで動作確認しています。macOS/Linuxは未検証です（Linuxでは別途 `python3-tk` などが必要な場合があります）。
+
+## お問い合わせ・不具合報告・改善要望
+
+**何かありましたら [このリポジトリのIssues](https://github.com/TamaruNorio/markitdown-drop/issues) で受け付けます！** 使い方の質問、不具合、追加してほしい機能など、お気軽にお知らせください。[新しいIssueを作成](https://github.com/TamaruNorio/markitdown-drop/issues/new/choose)すると、不具合報告または質問・改善要望のテンプレートを選べます。
+
+不具合の場合は、使用したPython・MarkItDownのバージョン、対象ファイルの形式、操作手順、期待した結果と実際の結果があると調査しやすくなります。元の文書の添付は必須ではありません。
+
+**Issuesは公開されます。** アプリの画面やエラー詳細にはファイル名・PCのパスが含まれることがあります。投稿前に、ユーザー名、実際のパス、顧客名・社内情報、APIキーやパスワードなどを伏せてください。必要なサンプルは、公開してよい内容で作成してください。
+
+この窓口はMarkItDown Dropの開発者が設けたもので、Microsoft公式のサポート窓口ではありません。
 
 ## 開発
 
