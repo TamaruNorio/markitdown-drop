@@ -260,14 +260,19 @@ class Application:
             messagebox.showerror("フォルダーを開けません", str(error), parent=self.root)
 
 
-def main():
+def create_root():
+    root = tk.Tk()
     try:
         from tkinterdnd2 import TkinterDnD
-        root = TkinterDnD.Tk()
+        TkinterDnD.require(root)
         drag_drop = True
-    except (ImportError, tk.TclError):
-        root = tk.Tk()
+    except (ImportError, tk.TclError, RuntimeError):
         drag_drop = False
+    return root, drag_drop
+
+
+def main():
+    root, drag_drop = create_root()
     app = Application(root, drag_drop)
     app.add_files(sys.argv[1:])
     root.mainloop()

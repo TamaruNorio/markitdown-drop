@@ -11,7 +11,7 @@ class ConversionTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
-        self.folder = Path(self.directory.name)
+        self.folder = Path(self.directory.name).resolve()
         self.source = self.folder / "日本語 資料.html"
         self.source.write_text('<html><head><meta charset="utf-8"></head><body><h1>日本語テスト</h1><p>Hello world</p></body></html>', encoding="utf-8")
         self.cancel = threading.Event()

@@ -30,7 +30,7 @@ Microsoft [MarkItDown](https://github.com/microsoft/markitdown) を日本語の�
 既にMarkItDownが入っている場合は、同じ環境へD&D用ライブラリだけ追加できます。PowerShellで実行してください（パスは環境に合わせて変更）。
 
 ```powershell
-& '.\.venv\Scripts\python.exe' -m pip install 'tkinterdnd2>=0.4.4,<0.5'
+& '.\.venv\Scripts\python.exe' -m pip install 'tkinterdnd2>=0.7,<0.8'
 & '.\.venv\Scripts\python.exe' .\app.py
 ```
 
