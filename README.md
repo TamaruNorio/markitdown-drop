@@ -4,7 +4,33 @@
 
 Microsoft [MarkItDown](https://github.com/microsoft/markitdown) を日本語のデスクトップ画面から使える、Python製のシンプルなGUIです。Windowsを主な対象にしています。Microsoft公式のアプリではありません。
 
+> **独立した非公式GUIです。** MarkItDownの公開CLIを利用していますが、このアプリ自体がMicrosoftまたはMarkItDownの開発者から公認・認定・承認を受けたものではありません。
+
 ![MarkItDown Drop](docs/screenshot.png)
+
+## 公式との関係・利用方法とライセンス
+
+### どのようにMarkItDownを利用しているか
+
+[公式READMEのインストール手順](https://github.com/microsoft/markitdown#installation)では `pip install 'markitdown[all]'` が、[CLIの利用例](https://github.com/microsoft/markitdown#command-line)では次の形式が案内されています。
+
+```text
+markitdown input.pdf -o output.md
+```
+
+本アプリは、この公開CLIをPythonの別プロセスから呼び出します。実際の呼び出しは `python -m markitdown 入力ファイル -o 出力ファイル` です。モジュール起動の入口は公式ソースの [`markitdown/__main__.py`](https://github.com/microsoft/markitdown/blob/main/packages/markitdown/src/markitdown/__main__.py)にあります。MarkItDown本体を改変した独自版は同梱せず、利用するPython環境へpipでインストールします。
+
+日本語GUI、一括処理、停止、連番保存は本プロジェクトが追加した機能です。PDF画像のPNG保存とMarkdownへの画像リンク追加は **pypdfを使った本プロジェクト独自の処理**であり、MarkItDown公式の画像保存機能として案内するものではありません。
+
+### ライセンスによる利用許諾と、公認・承認の違い
+
+MarkItDownはMicrosoftが[MITライセンス](https://github.com/microsoft/markitdown/blob/main/LICENSE)で公開しています。同ライセンスは、ソフトウェアのコピーまたは重要な部分に著作権表示と許諾文を保持することを条件として、使用・改変・再配布などを認めています。無保証で提供されることも規定されています。
+
+本プロジェクトは、このライセンスの下で公開されているMarkItDownを利用します。**ライセンス上の利用許諾は、このGUIに対するMicrosoftの審査・公認・品質保証を意味しません。** Microsoft公式の製品・サポート窓口として提供するものではありません。
+
+本プロジェクトのコードにも[MITライセンス](LICENSE)を適用しています。これはMarkItDownや他の依存ライブラリの著作権・ライセンスを置き換えるものではありません。依存ライブラリを含む実行ファイルなどを作成して再配布する場合は、含める各ライブラリの著作権表示とライセンス条件も確認・保持してください。
+
+GUI・画像保存機能についての不具合は[このリポジトリのIssues](https://github.com/TamaruNorio/markitdown-drop/issues)へお寄せください。
 
 ## できること
 
@@ -20,13 +46,13 @@ Microsoft [MarkItDown](https://github.com/microsoft/markitdown) を日本語の�
 
 ### 事前に必要なもの
 
-- **Python 3.10以上**（Tcl/Tkを含むWindows版。Python 3.10／3.14でテストしています）
+- **Python 3.10〜3.14**（[MarkItDown公式の対応範囲](https://github.com/microsoft/markitdown#prerequisites)。Tcl/Tkを含むWindows版。Python 3.10／3.14でテストしています）
 - **Microsoft MarkItDown**：このGUIの変換エンジンです。下記の `setup.bat` で一緒にインストールされるため、あらかじめ別途インストールする必要はありません。
 - 初回セットアップ時のインターネット接続（Pythonパッケージのダウンロード用）
 
 ### ダブルクリックでセットアップ
 
-1. [Python](https://www.python.org/downloads/) 3.10以上をインストールします（Tcl/TkとPython Launcherを含めてください）。
+1. [Python](https://www.python.org/downloads/) 3.10〜3.14をインストールします（Tcl/TkとPython Launcherを含めてください）。
 2. このリポジトリをclone、または **Code → Download ZIP** でダウンロードして展開します。
 3. `setup.bat` をダブルクリックします。専用の `.venv` を作り、**MarkItDown・D&D用ライブラリ・PDF画像抽出用ライブラリをインストール**します。
 4. `start.bat` をダブルクリックします。
