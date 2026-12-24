@@ -61,6 +61,8 @@ def image_markdown(pages: list[dict], folder_name: str) -> str:
              "PDFから抽出した画像をページごとに掲載しています（本文中の配置順とは異なる場合があります）。", ""]
     for page in pages:
         lines.extend([f"### {page['page']} ページ", ""])
+        if page.get("fallback") == "page_render":
+            lines.extend(["画像の個別抽出に必要なデコーダーを利用できないため、このページ全体を画像として保存しました（OCRではありません）。", ""])
         for number, name in enumerate(page["files"], 1):
             link = quote(f"{folder_name}/{name}", safe="/")
             lines.extend([f"![{page['page']}ページ・画像{number}]({link})", ""])

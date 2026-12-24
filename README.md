@@ -22,7 +22,7 @@ markitdown input.pdf -o output.md
 
 本アプリは、この公開CLIをPythonの別プロセスから呼び出します。実際の呼び出しは `python -m markitdown 入力ファイル -o 出力ファイル` です。モジュール起動の入口は公式ソースの [`markitdown/__main__.py`](https://github.com/microsoft/markitdown/blob/main/packages/markitdown/src/markitdown/__main__.py)にあります。MarkItDown本体を改変した独自版は同梱せず、利用するPython環境へpipでインストールします。
 
-日本語GUI、一括処理、停止、連番保存は本プロジェクトが追加した機能です。PDF画像のPNG保存とMarkdownへの画像リンク追加は **pypdfを使った本プロジェクト独自の処理**であり、MarkItDown公式の画像保存機能として案内するものではありません。
+日本語GUI、一括処理、停止、連番保存は本プロジェクトが追加した機能です。PDF画像のPNG保存とMarkdownへの画像リンク追加は **pypdf・pypdfium2を使った本プロジェクト独自の処理**であり、MarkItDown公式の画像保存機能として案内するものではありません。
 
 ### ライセンスによる利用許諾と、公認・承認の違い
 
@@ -94,7 +94,7 @@ py -3 -m venv .venv
 
 ```powershell
 $existingPython = Read-Host '既存の仮想環境にある python.exe のフルパス'
-& $existingPython -m pip install 'tkinterdnd2>=0.7,<0.8' 'pypdf[image]>=6.21.4,<7'
+& $existingPython -m pip install 'tkinterdnd2>=0.7,<0.8' 'pypdf[image]>=6.21.4,<7' 'pypdfium2>=5.15.2,<6'
 & $existingPython .\app.py
 ```
 
@@ -103,6 +103,8 @@ $existingPython = Read-Host '既存の仮想環境にある python.exe のフル
 ## PDFの画像を保存する
 
 **PDFの画像も保存** は初期状態でオンです。PDFの各ページに埋め込まれた写真・図をPNGにし、Markdownの末尾にページ別の画像一覧を追加します。画像抽出には [pypdf](https://pypdf.readthedocs.io/en/stable/user/extract-images.html) を使用します。
+
+JBIG2画像などの個別抽出で外部デコーダーが不足する場合は、[pypdfium2（PDFium）](https://pypdfium2.readthedocs.io/en/stable/python_api.html) で**該当ページ全体をPNGとして保存**します。`jbig2dec` を手動で追加しなくても、この代替処理を利用できます。代替画像は `page01_full.png` のような名前になり、Markdownにも「ページ全体を画像として保存」と明記します。OCRや個々の写真の切り出しを行うものではありません。
 
 ```text
 作業報告書.md
@@ -115,8 +117,8 @@ $existingPython = Read-Host '既存の仮想環境にある python.exe のフル
 Markdown対応ビューアーで画像を表示できます。共有・移動するときは、`.md` と `_images` フォルダーをセットで扱ってください。日本語・空白・括弧を含む名前も使えるよう、リンクのパスはURLエンコードしています。
 
 - 本文中の元の位置へ画像を復元する機能ではありません。画像はページごとにまとめ、ページ内の順序はPDF内部の画像順になります。
-- 写真以外にロゴや画像化された表も保存されます。ベクトル図形・注釈の画像・ページ全体の見た目の保存、OCR、AIによる写真の説明は対象外です。
-- PDF上の回転・切り抜き・重ね合わせは再現せず、埋め込まれた画像を保存します。
+- 写真以外にロゴや画像化された表も保存されます。ベクトル図形・注釈の個別抽出、OCR、AIによる写真の説明は対象外です。
+- 通常の個別抽出ではPDF上の回転・切り抜き・重ね合わせを再現せず、埋め込まれた画像を保存します。デコーダー不足時の代替処理はページの表示をPNGにします（通常144dpi、大きなページは最大約2,000万画素）。
 - `.pdf`（大文字も可）のファイルが対象です。他形式の画像抽出は行いません。画像がないPDFでは空フォルダーを作りません。
 - 同名のMarkdownまたは画像フォルダーがある場合、両方に同じ連番を付けます。例：`作業報告書 (2).md` と `作業報告書 (2)_images/`。
 - 画像保存で失敗した場合はそのファイル全体をエラーにし、今回作成した出力を取り消します。文字だけ必要な場合はチェックを外して再変換できます。

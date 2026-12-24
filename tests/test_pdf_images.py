@@ -90,3 +90,34 @@ class PdfImageTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'image decoding failed'):
                 self.convert()
         self.assertEqual(list((self.folder / 'output').iterdir()), [])
+
+    def test_missing_decoder_renders_page_and_removes_partial_images(self):
+        from pdf_images import extract_images, save_page_images
+        from pypdf.errors import DependencyError
+        from converter import image_markdown
+        def missing_decoder(page, number, folder, files):
+            if number == 1:
+                name = 'page01_image01.png'
+                Image.new('RGB', (3, 3)).save(folder / name)
+                files.append(name)
+                raise DependencyError('jbig2dec binary is not available.')
+            save_page_images(page, number, folder, files)
+        folder = self.folder / 'fallback'
+        with patch('pdf_images.save_page_images', side_effect=missing_decoder):
+            pages = extract_images(self.source, folder)
+        self.assertEqual(pages[0]['fallback'], 'page_render')
+        self.assertEqual(pages[0]['files'], ['page01_full.png'])
+        self.assertFalse((folder / 'page01_image01.png').exists())
+        self.assertNotIn('fallback', pages[1])
+        with Image.open(folder / 'page01_full.png') as rendered:
+            self.assertGreater(rendered.width, 0)
+            self.assertGreater(rendered.getpixel((rendered.width//2, rendered.height//2))[0], 200)
+        self.assertIn('ページ全体を画像として保存', image_markdown(pages, 'images'))
+
+    def test_fallback_render_failure_is_not_hidden(self):
+        from pdf_images import extract_images
+        from pypdf.errors import DependencyError
+        with patch('pdf_images.save_page_images', side_effect=DependencyError('decoder missing')):
+            with patch('pdf_images.render_page', side_effect=RuntimeError('render failed')):
+                with self.assertRaisesRegex(RuntimeError, 'render failed'):
+                    extract_images(self.source, self.folder / 'fallback')
