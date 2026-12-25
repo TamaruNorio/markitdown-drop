@@ -125,6 +125,8 @@ Markdown対応ビューアーで画像を表示できます。共有・移動す
 
 ## 対応形式と制限
 
+複雑なPDFでは、変換が成功しても表の列や読み順が崩れる場合があります。標準のローカル変換で確認した制限と、公式の追加オプションは [PDF変換の品質と選択肢](docs/pdf-conversion-quality.md) を参照してください。
+
 PDF、Word、Excel、PowerPoint、HTML、CSV、テキストなど、利用しているMarkItDown環境で変換できる形式を扱います。対応形式・追加依存は[MarkItDown公式README](https://github.com/microsoft/markitdown#readme)を参照してください。
 
 - Markdownは文書の構造とテキストの抽出が中心です。元の見た目を完全に再現するものではありません。
